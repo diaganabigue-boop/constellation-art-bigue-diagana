@@ -1,0 +1,132 @@
+import turtle
+import random
+import math
+
+screen = turtle.Screen()
+screen.setup(width=900, height=650)
+screen.bgcolor("#020b1a")
+screen.title("Constellation de Pégase")
+screen.tracer(0)  
+
+t = turtle.Turtle()
+t.hideturtle()
+t.speed(0)
+t.penup()
+
+random.seed(42)
+for _ in range(350):
+    x = random.randint(-440, 440)
+    y = random.randint(-310, 310)
+    taille = random.choice([1, 1, 1, 2, 2, 3])
+    alpha_color = random.choice(["#c23030", '#ddddff', '#aaaacc', '#ccccff'])
+    t.goto(x, y)
+    t.dot(taille, alpha_color)
+
+def ligne_neon(t, x1, y1, x2, y2, couleur_halo, couleur_centre, epaisseur=4):
+    t.penup()
+    t.goto(x1, y1)
+    t.pendown()
+    t.pencolor(couleur_halo)
+    t.pensize(epaisseur + 4)
+    t.goto(x2, y2)
+    t.penup()
+    t.goto(x1, y1)
+    t.pendown()
+    t.pensize(epaisseur + 1)
+    t.goto(x2, y2)
+    t.penup()
+    t.goto(x1, y1)
+    t.pendown()
+    t.pencolor(couleur_centre)
+    t.pensize(1)
+    t.goto(x2, y2)
+    t.penup()
+
+def etoile(t, x, y, special=False):
+    couleur_halo  = "#00ccee" if special else "#ffaa00"
+    couleur_coeur = "#00ffff" if special else "#ffffff"
+    rayon_rayons  = 18 if special else 13
+
+    for taille, coul in [(28, "#111133"), (18, "#222255"), (10, couleur_halo), (5, couleur_coeur)]:
+        t.goto(x, y)
+        t.dot(taille, coul if not special else coul.replace("ff","ee"))
+    t.goto(x, y)
+    t.dot(5, couleur_coeur)
+
+    t.pensize(1)
+    t.pencolor(couleur_coeur)
+    for angle in [0, 100, 75, 200]:
+        rad = math.radians(angle)
+        t.penup()
+        t.goto(x, y)
+        t.pendown()
+        t.goto(x + rayon_rayons * math.cos(rad),
+               y + rayon_rayons * math.sin(rad))
+        t.penup()
+        t.goto(x, y)
+        t.pendown()
+        t.goto(x - rayon_rayons * math.cos(rad),
+               y - rayon_rayons * math.sin(rad))
+        t.penup()
+
+S = {
+    'nez':       (200, 200),
+    'tete':      (-200, 200),
+    'oreille':   (-160, 230),
+    'cou_haut':  ( 200, 200),
+    'cou_bas':   (  -0, 130),
+    'poitrail':  ( -50,  60),
+    'ventre':    ( 100,  30),
+    'dos':       ( 160, 110),
+    'croupe':    ( 270,  90),
+    'queue':     ( 360,  30),
+    'gj_av':     ( -80, -20),
+    'sf_av':     (-130, -90),
+    'gd_av':     (  20, -40),
+    'sd_av':     (  10,-130),
+    'gj_ar':     ( 230, -30),
+    'sf_ar':     ( 250,-120),
+    'gd_ar':     ( 300,  10),
+    'sd_ar':     ( 350, -90),
+    'aile1':     ( 200, 210),
+    'aile2':     ( 300, 260),
+    'aile3':     ( 380, 210),
+    'aile4':     ( 430, 140),   
+    'aile5':     ( 340, 160),
+}
+
+corps = [
+    ('nez','tete'), ('tete','oreille'), ('tete','cou_haut'),
+    ('cou_haut','cou_bas'), ('cou_bas','poitrail'),
+    ('poitrail','ventre'), ('ventre','dos'), ('dos','croupe'), ('croupe','queue'),
+    ('poitrail','gj_av'), ('gj_av','sf_av'),
+    ('poitrail','gd_av'), ('gd_av','sd_av'),
+
+    ('croupe','gj_ar'), ('gj_ar','sf_ar'),
+    ('croupe','gd_ar'), ('gd_ar','sd_ar'),
+]
+
+ailes = [
+    ('dos','aile1'), ('aile1','aile2'), ('aile2','aile3'),
+    ('aile3','aile4'), ('aile2','aile5'), ('aile5','aile4'),
+    ('dos','aile5'),
+]
+
+for a, b in corps:
+    x1,y1 = S[a]; x2,y2 = S[b]
+    ligne_neon(t, x1,y1,x2,y2, '#005599', '#88ddff', epaisseur=4)
+
+for a, b in ailes:
+    x1,y1 = S[a]; x2,y2 = S[b]
+    ligne_neon(t, x1,y1,x2,y2, '#770099', '#ee88ff', epaisseur=4)
+
+for nom, pos in S.items():
+    etoile(t, pos[0], pos[1], special=(nom == 'aile4'))
+
+t.goto(0, -280)
+t.pencolor("white")
+t.write("", align="center",
+        font=("Arial", 16, "bold"))
+
+screen.update()
+screen.mainloop()
